@@ -35,22 +35,26 @@ jobs:
           import zipfile
 
           payload = pathlib.Path(".wallpaper-studio-scaffold.b64")
-          if payload.exists() and len(payload.read_text().strip()) == 31888:
-              archive = pathlib.Path("Wallpaper-Studio-Source.zip")
-          elif payload.exists():
-              print("Waiting for the complete Wallpaper Studio source bundle.")
-              raise SystemExit(0)
-              archive.write_bytes(base64.b64decode(payload.read_text().strip()))
-              with zipfile.ZipFile(archive) as source:
-                  source.extractall(".")
-              payload.unlink()
-              subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
-              subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
-              subprocess.run(["git", "add", "-A"], check=True)
-              changed = subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode != 0
-              if changed:
-                  subprocess.run(["git", "commit", "-m", "Add Wallpaper Studio application files"], check=True)
-                  subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
+          if not payload.exists():
+              raise SystemExit("Wallpaper Studio source bundle is missing.")
+          encoded = payload.read_text().strip()
+          if len(encoded) != 31888:
+              raise SystemExit(f"Wallpaper Studio bundle is incomplete: {len(encoded)} / 31888 characters.")
+          archive = pathlib.Path("Wallpaper-Studio-Source.zip")
+          archive.write_bytes(base64.b64decode(encoded, validate=True))
+          with zipfile.ZipFile(archive) as source:
+              bad_file = source.testzip()
+              if bad_file:
+                  raise SystemExit(f"Source archive integrity check failed: {bad_file}")
+              source.extractall(".")
+          payload.unlink()
+          subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+          subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+          subprocess.run(["git", "add", "-A"], check=True)
+          changed = subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode != 0
+          if changed:
+              subprocess.run(["git", "commit", "-m", "Add Wallpaper Studio application files"], check=True)
+              subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
           PY
 
       - name: Configure GitHub Pages
