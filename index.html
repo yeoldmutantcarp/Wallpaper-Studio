@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11121a">
+  <meta name="description" content="Wallpaper Studio — create layered, high-resolution wallpapers and backdrops in your browser.">
+  <title>Wallpaper Studio</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/studio.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" title="Wallpaper Studio home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#42d9cf"/></linearGradient></defs><path d="M18 2.7 33 11.4v13.2L18 33.3 3 24.6V11.4z" fill="none" stroke="url(#g)" stroke-width="2.2"/><path d="M10 22.8 17.8 9l8.1 14.1H10z" fill="url(#g)" opacity=".95"/><circle cx="25.2" cy="10.6" r="2.2" fill="#fff"/></svg></span>
+        <span class="brand-copy"><strong>Wallpaper Studio</strong><small>WALLPAPER STUDIO</small></span>
+      </a>
+      <div class="document-name"><span class="live-dot"></span><input id="documentName" value="Untitled wallpaper" aria-label="Document name"></div>
+      <div class="top-actions">
+        <button class="top-button subtle" id="newDocumentBtn" title="Create a new document">New</button>
+        <button class="top-button subtle" id="openProjectBtn" title="Open a Wallpaper Studio project">Open</button>
+        <button class="top-button subtle" id="importImageBtn" title="Import an image as a new layer">Import image</button>
+        <button class="top-button subtle" id="saveProjectBtn" title="Save an editable project">Save project</button>
+        <span class="top-separator"></span>
+        <button class="top-button export-button" id="exportBtn"><svg viewBox="0 0 20 20"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 13v4h14v-4"/></svg> Export wallpaper</button>
+      </div>
+    </header>
+
+    <div class="quickbar">
+      <div class="history-controls">
+        <button class="icon-button" id="undoBtn" title="Undo (Ctrl+Z)" disabled><svg viewBox="0 0 20 20"><path d="M7 6 3 10l4 4M3 10h8a5 5 0 0 1 5 5"/></svg></button>
+        <button class="icon-button" id="redoBtn" title="Redo (Ctrl+Y)" disabled><svg viewBox="0 0 20 20"><path d="m13 6 4 4-4 4m4-4H9a5 5 0 0 0-5 5"/></svg></button>
+      </div>
+      <span class="quick-divider"></span>
+      <label class="quick-label" for="sizePreset">Canvas</label>
+      <select id="sizePreset" class="quick-select">
+        <option value="1920x1080">Desktop · 1920 × 1080</option>
+        <option value="2560x1440">QHD · 2560 × 1440</option>
+        <option value="3840x2160">4K · 3840 × 2160</option>
+        <option value="3440x1440">Ultrawide · 3440 × 1440</option>
+        <option value="1080x1920">Phone · 1080 × 1920</option>
+        <option value="1440x2560">Phone QHD · 1440 × 2560</option>
+        <option value="1080x1080">Square · 1080 × 1080</option>
+        <option value="custom">Custom size…</option>
+      </select>
+      <span class="dimension-readout" id="dimensionReadout">1920 × 1080 px</span>
+      <span class="quick-spacer"></span>
+      <span class="zoom-label">Zoom</span>
+      <button class="icon-button compact" id="zoomOutBtn" title="Zoom out">−</button>
+      <span class="zoom-value" id="zoomValue">Fit</span>
+      <button class="icon-button compact" id="zoomInBtn" title="Zoom in">+</button>
+      <button class="icon-button compact" id="fitBtn" title="Fit canvas to workspace"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+    </div>
+
+    <main class="workspace">
+      <nav class="tool-rail" aria-label="Canvas tools">
+        <button class="tool-button selected" data-tool="move" title="Move / hand (V)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M21 12l-3-3m3 3-3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3"/></svg><span>Move</span></button>
+        <button class="tool-button" data-tool="brush" title="Brush (B)"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20c1.5-4 4-6 8-8l6-6a2.1 2.1 0 0 1 3 3l-6 6c-2 4-4 5-8 6z"/></svg><span>Brush</span></button>
+        <button class="tool-button" data-tool="eraser" title="Eraser (E)"><svg viewBox="0 0 24 24"><path d="m7 20-4-4a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-7 7H7zM7 20l7-7"/></svg><span>Eraser</span></button>
+        <div class="rail-divider"></div>
+        <button class="tool-button" data-tool="line" title="Line (L)"><svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="5" r="1.5"/></svg><span>Line</span></button>
+        <button class="tool-button" data-tool="rect" title="Rectangle (R)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/></svg><span>Rectangle</span></button>
+        <button class="tool-button" data-tool="ellipse" title="Ellipse (O)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg><span>Ellipse</span></button>
+        <button class="tool-button" data-tool="text" title="Text (T)"><svg viewBox="0 0 24 24"><path d="M4 6V4h16v2M12 4v16M8 20h8"/></svg><span>Text</span></button>
+        <button class="tool-button" data-tool="gradient" title="Gradient (G)"><svg viewBox="0 0 24 24"><defs><linearGradient id="toolGrad"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#40d9cf"/></linearGradient></defs><rect x="4" y="4" width="16" height="16" rx="3" fill="url(#toolGrad)" stroke="currentColor"/></svg><span>Gradient</span></button>
+        <div class="rail-bottom"><button class="tool-button" id="eyedropperBtn" title="Pick a colour from the artwork"><svg viewBox="0 0 24 24"><path d="m14 4 6 6M4 20l4-1 10-10a2.1 2.1 0 0 0-3-3L5 16z"/></svg><span>Picker</span></button></div>
+      </nav>
+
+      <aside class="left-panel panel">
+        <div class="panel-heading"><div><span class="eyebrow">START CREATING</span><h2>Backdrop recipes</h2></div><button class="small-icon" id="shuffleRecipeBtn" title="Randomise a recipe">⤨</button></div>
+        <p class="panel-intro">Build a striking background in one click, then customise every layer.</p>
+        <div class="recipe-grid" id="recipeGrid">
+          <button class="recipe-card recipe-aurora active" data-recipe="aurora"><span class="recipe-art"></span><strong>Aurora</strong><small>Flowing light</small></button>
+          <button class="recipe-card recipe-nebula" data-recipe="nebula"><span class="recipe-art"></span><strong>Nebula</strong><small>Deep space</small></button>
+          <button class="recipe-card recipe-horizon" data-recipe="horizon"><span class="recipe-art"></span><strong>Neon horizon</strong><small>Retro future</small></button>
+          <button class="recipe-card recipe-mesh" data-recipe="mesh"><span class="recipe-art"></span><strong>Colour mesh</strong><small>Soft gradients</small></button>
+          <button class="recipe-card recipe-liquid" data-recipe="liquid"><span class="recipe-art"></span><strong>Liquid glass</strong><small>Glossy forms</small></button>
+          <button class="recipe-card recipe-mountains" data-recipe="mountains"><span class="recipe-art"></span><strong>Mountain dusk</strong><small>Layered scenery</small></button>
+          <button class="recipe-card recipe-waves" data-recipe="waves"><span class="recipe-art"></span><strong>Abstract waves</strong><small>Organic curves</small></button>
+          <button class="recipe-card recipe-digital" data-recipe="grid"><span class="recipe-art"></span><strong>Digital grid</strong><small>Glowing geometry</small></button>
+        </div>
+        <div class="panel-rule"></div>
+        <div class="section-heading"><div><span class="eyebrow">CUSTOMISE THE LOOK</span><h3>Palette</h3></div><button class="text-button" id="randomPaletteBtn">Randomise</button></div>
+        <div class="palette-row">
+          <label class="colour-chip"><input type="color" id="colorA" value="#17104d"><span class="colour-swatch"></span><small>Colour 01</small></label>
+          <label class="colour-chip"><input type="color" id="colorB" value="#4c2f98"><span class="colour-swatch"></span><small>Colour 02</small></label>
+          <label class="colour-chip"><input type="color" id="colorC" value="#31c9bd"><span class="colour-swatch"></span><small>Accent</small></label>
+        </div>
+        <div class="recipe-controls">
+          <label class="range-label"><span>Intensity</span><output id="intensityValue">72%</output></label>
+          <input id="intensity" type="range" min="10" max="100" value="72">
+          <label class="range-label"><span>Detail</span><output id="detailValue">65%</output></label>
+          <input id="detail" type="range" min="10" max="100" value="65">
+        </div>
+        <button class="primary-wide" id="applyRecipeBtn"><span>✦</span> Generate backdrop</button>
+        <p class="tiny-note">Procedural artwork is generated locally in your browser. No uploads or external AI services.</p>
+      </aside>
+
+      <section class="canvas-zone" aria-label="Canvas workspace">
+        <div class="canvas-toolbar">
+          <div class="canvas-mode"><span class="mode-indicator"></span><span>ARTBOARD</span><span class="mode-separator">/</span><strong id="canvasModeLabel">Wallpaper</strong></div>
+          <div class="canvas-tools-inline">
+            <button id="toggleGridBtn" class="mini-toggle" title="Toggle composition grid">▦ Grid</button>
+            <button id="toggleGuidesBtn" class="mini-toggle" title="Toggle safe-area guides">⌗ Guides</button>
+            <button id="clearLayerBtn" class="mini-toggle" title="Clear active layer">Clear layer</button>
+          </div>
+        </div>
+        <div class="canvas-viewport" id="canvasViewport">
+          <div class="canvas-mat" id="canvasMat">
+            <canvas id="displayCanvas" width="1920" height="1080" aria-label="Wallpaper artwork"></canvas>
+            <div class="composition-grid" id="compositionGrid"></div>
+            <div class="safe-guides" id="safeGuides"><span>SAFE AREA</span></div>
+          </div>
+        </div>
+        <div class="canvas-footer"><span id="cursorReadout">Move the pointer over the artwork</span><span class="footer-center">Wallpaper Studio render engine · Local workspace</span><span id="saveStatus">All changes local</span></div>
+      </section>
+
+      <aside class="right-panel panel">
+        <div class="right-tabs"><button class="right-tab active" data-right-tab="layers">Layers</button><button class="right-tab" data-right-tab="properties">Properties</button></div>
+        <section class="right-section" id="layersSection">
+          <div class="section-heading layers-title"><div><span class="eyebrow">DOCUMENT STACK</span><h3>Layers <span id="layerCount">1</span></h3></div><div class="layer-actions"><button class="small-icon" id="addLayerBtn" title="Add layer">＋</button><button class="small-icon" id="duplicateLayerBtn" title="Duplicate layer">▣</button></div></div>
+          <div class="layer-list" id="layerList"></div>
+          <div class="panel-rule"></div>
+          <div class="section-heading"><div><span class="eyebrow">ACTIVE LAYER</span><h3 id="activeLayerTitle">Background</h3></div></div>
+          <label class="range-label"><span>Opacity</span><output id="layerOpacityValue">100%</output></label>
+          <input id="layerOpacity" type="range" min="0" max="100" value="100">
+          <label class="field-label" for="blendMode">Blend mode</label>
+          <select id="blendMode" class="field-select"><option value="source-over">Normal</option><option value="screen">Screen</option><option value="multiply">Multiply</option><option value="overlay">Overlay</option><option value="lighten">Lighten</option><option value="darken">Darken</option><option value="soft-light">Soft light</option><option value="color-dodge">Colour dodge</option><option value="difference">Difference</option></select>
+          <div class="layer-icon-actions"><button id="moveLayerUpBtn">↑ Move up</button><button id="moveLayerDownBtn">↓ Move down</button><button id="deleteLayerBtn" class="danger-button">Delete</button></div>
+        </section>
+        <section class="right-section hidden" id="propertiesSection">
+          <div class="section-heading"><div><span class="eyebrow">TOOL SETTINGS</span><h3 id="propertiesTitle">Brush</h3></div></div>
+          <label class="range-label"><span>Brush size</span><output id="brushSizeValue">36 px</output></label>
+          <input id="brushSize" type="range" min="1" max="240" value="36">
+          <label class="range-label"><span>Tool opacity</span><output id="brushOpacityValue">100%</output></label>
+          <input id="brushOpacity" type="range" min="1" max="100" value="100">
+          <div class="field-grid">
+            <label class="field-label">Foreground<input id="foregroundColor" type="color" value="#ffffff"></label>
+            <label class="field-label">Background<input id="backgroundColor" type="color" value="#10172f"></label>
+          </div>
+          <label class="check-row"><input id="shapeFill" type="checkbox"><span>Fill shapes</span></label>
+          <label class="check-row"><input id="shapeStroke" type="checkbox" checked><span>Draw shape outline</span></label>
+          <label class="field-label" for="textContent">Text content</label>
+          <textarea id="textContent" rows="3" placeholder="Your headline or quote…"></textarea>
+          <label class="field-label" for="fontFamily">Typeface</label>
+          <select id="fontFamily" class="field-select"><option value="Arial">Modern sans</option><option value="Georgia">Editorial serif</option><option value="Impact">Bold display</option><option value="Trebuchet MS">Rounded modern</option><option value="Courier New">Monospace</option></select>
+          <label class="range-label"><span>Text size</span><output id="textSizeValue">112 px</output></label>
+          <input id="textSize" type="range" min="16" max="360" value="112">
+          <div class="panel-rule"></div>
+          <span class="eyebrow">LAYER APPEARANCE</span>
+          <label class="range-label"><span>Brightness</span><output id="brightnessValue">100%</output></label>
+          <input id="brightness" type="range" min="40" max="180" value="100">
+          <label class="range-label"><span>Contrast</span><output id="contrastValue">100%</output></label>
+          <input id="contrast" type="range" min="40" max="180" value="100">
+          <label class="range-label"><span>Saturation</span><output id="saturationValue">100%</output></label>
+          <input id="saturation" type="range" min="0" max="200" value="100">
+          <label class="range-label"><span>Soft blur</span><output id="blurValue">0 px</output></label>
+          <input id="blur" type="range" min="0" max="24" value="0">
+          <button class="secondary-wide" id="resetAdjustmentsBtn">Reset layer adjustments</button>
+        </section>
+        <div class="right-panel-bottom"><span class="mini-lock">⌑</span><span>Everything stays on this device until you export or save.</span></div>
+      </aside>
+    </main>
+
+    <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    <input id="projectInput" type="file" accept=".wallpaperstudio,.json,application/json" hidden>
+    <input id="importInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop hidden" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+      <div class="modal-card">
+        <button class="modal-close" data-close-modal="exportModal" aria-label="Close">×</button>
+        <span class="eyebrow">READY FOR YOUR SCREEN</span><h2 id="exportTitle">Export wallpaper</h2><p>Choose a format and quality. The full-size artwork will be rendered at its document dimensions.</p>
+        <div class="export-preview" id="exportPreview"><span>WALLPAPER PREVIEW</span></div>
+        <div class="field-grid export-options"><label class="field-label">Format<select id="exportFormat" class="field-select"><option value="png">PNG · Lossless</option><option value="jpeg">JPEG · Smaller file</option><option value="webp">WebP · Efficient</option></select></label><label class="field-label">Quality<select id="exportQuality" class="field-select"><option value="1">Maximum</option><option value="0.92">High</option><option value="0.82">Balanced</option></select></label></div>
+        <button class="primary-wide" id="confirmExportBtn">Download wallpaper</button>
+      </div>
+    </div>
+    <div class="modal-backdrop hidden" id="customSizeModal" role="dialog" aria-modal="true" aria-labelledby="sizeTitle">
+      <div class="modal-card small-modal"><button class="modal-close" data-close-modal="customSizeModal" aria-label="Close">×</button><span class="eyebrow">CUSTOM ARTBOARD</span><h2 id="sizeTitle">Set canvas size</h2><div class="field-grid"><label class="field-label">Width (px)<input id="customWidth" type="number" min="64" max="6000" value="1920"></label><label class="field-label">Height (px)<input id="customHeight" type="number" min="64" max="6000" value="1080"></label></div><p class="tiny-note">Maximum document edge: 6000 px. Very large canvases need more memory.</p><button class="primary-wide" id="applyCustomSizeBtn">Apply dimensions</button></div>
+    </div>
+    <div class="modal-backdrop hidden" id="newDocModal" role="dialog" aria-modal="true" aria-labelledby="newDocTitle">
+      <div class="modal-card small-modal"><button class="modal-close" data-close-modal="newDocModal" aria-label="Close">×</button><span class="eyebrow">FRESH CANVAS</span><h2 id="newDocTitle">Start a new wallpaper</h2><p>Your current unsaved work stays open until you confirm a new document.</p><label class="field-label" for="newDocPreset">Canvas preset</label><select id="newDocPreset" class="field-select"><option value="1920x1080">Desktop · 1920 × 1080</option><option value="2560x1440">QHD · 2560 × 1440</option><option value="3840x2160">4K · 3840 × 2160</option><option value="3440x1440">Ultrawide · 3440 × 1440</option><option value="1080x1920">Phone · 1080 × 1920</option><option value="1080x1080">Square · 1080 × 1080</option></select><div class="field-label">Starting point</div><div class="new-start-grid"><button data-start="blank">Blank canvas</button><button data-start="aurora">Aurora recipe</button><button data-start="nebula">Nebula recipe</button></div></div>
+    </div>
+  </div>
+  <script src="assets/studio.js"></script>
+</body>
+</html>
