@@ -1,0 +1,63 @@
+name: Deploy Wallpaper Studio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: wallpaper-studio-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install the Wallpaper Studio source files
+        run: |
+          python3 - <<'PY'
+          import base64
+          import pathlib
+          import subprocess
+          import zipfile
+
+          payload = pathlib.Path(".wallpaper-studio-scaffold.b64")
+          if payload.exists():
+              archive = pathlib.Path("Wallpaper-Studio-Source.zip")
+              archive.write_bytes(base64.b64decode(payload.read_text().strip()))
+              with zipfile.ZipFile(archive) as source:
+                  source.extractall(".")
+              payload.unlink()
+              subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
+              subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
+              subprocess.run(["git", "add", "-A"], check=True)
+              changed = subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode != 0
+              if changed:
+                  subprocess.run(["git", "commit", "-m", "Add Wallpaper Studio application files"], check=True)
+                  subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
+          PY
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
