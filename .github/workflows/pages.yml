@@ -35,8 +35,11 @@ jobs:
           import zipfile
 
           payload = pathlib.Path(".wallpaper-studio-scaffold.b64")
-          if payload.exists():
+          if payload.exists() and len(payload.read_text().strip()) == 31888:
               archive = pathlib.Path("Wallpaper-Studio-Source.zip")
+          elif payload.exists():
+              print("Waiting for the complete Wallpaper Studio source bundle.")
+              raise SystemExit(0)
               archive.write_bytes(base64.b64decode(payload.read_text().strip()))
               with zipfile.ZipFile(archive) as source:
                   source.extractall(".")
